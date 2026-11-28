@@ -107,6 +107,9 @@ Generated from the repository's history by [`tools/docs.py`](../tools/docs.py). 
 | `551808c` | 15:23 | chore(release): record v0.3.2 and the assets it publishes |
 | `5451bdf` | 15:36 | fix(tools): release_record refuses by name what it used to crash on |
 | `625fafa` | 15:50 | fix(site): the sidebar drawer is usable on a narrow screen |
+| `ad57e17` | 19:46 | chore(release): 0.3.3 Find, a usable drawer: version, changelog, release notes |
+| `35c5c02` | 20:01 | chore(release): record v0.3.3 and the assets it publishes |
+| `e0f05ed` | 20:21 | chore(ai): scope admits the explorer tests and the root documents |
 <!-- docs:end timeline -->
 
 ## What made it fast

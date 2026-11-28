@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.4 — Find, governance in scope (preview)
+
+- The Majordomus scope reads the explorer's tests (`site/tests/**`), where the
+  `fleet-flowbite-pro` skill marker lives, and the root documents (CHANGELOG, CLAUDE, GEMINI,
+  CONTRIBUTING, SECURITY) it used to drop as undeclared with a warning on every start.
+- The app and the pack are those of 0.3.3 apart from the version; the pack format stays 1.
+
 ## 0.3.3 — Find, a usable drawer (preview)
 
 - Pages explorer: on a narrow screen the sidebar drawer sat under its own backdrop, so a tap
