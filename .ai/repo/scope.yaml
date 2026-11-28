@@ -29,10 +29,16 @@ in:
   - apps/**/src/**
   - test/**
   - tests/**
+  - site/tests/**
   - config/**
   - docs/**
   - README.md
   - AGENTS.md
+  - CLAUDE.md
+  - GEMINI.md
+  - CHANGELOG.md
+  - CONTRIBUTING.md
+  - SECURITY.md
   - Makefile
   - justfile
 
