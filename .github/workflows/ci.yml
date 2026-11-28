@@ -22,7 +22,7 @@ concurrency:
 env:
   KOMPENDIUM_REPO: korczis/kompendium-epistemicke-anihilace
   UFBT_VERSION: "0.2.6"
-  MAJORDOMUS_VERSION: v1.2.0
+  MAJORDOMUS_VERSION: v1.4.0
   LANG: C.UTF-8
   LC_ALL: C.UTF-8
 
