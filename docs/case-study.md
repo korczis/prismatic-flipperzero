@@ -103,6 +103,10 @@ Generated from the repository's history by [`tools/docs.py`](../tools/docs.py). 
 | `ea87232` | 06:39 | fix(tools): wait for the start_rpc_session echo, not for any newline |
 | `12c627d` | 08:26 | chore(release): record v0.0.1 to v0.3.1 and the tool that reads them back |
 | `fecf25d` | 08:36 | chore(ai): discover the release records: releases section and source |
+| `0fbe033` | 09:04 | chore(release): 0.3.2 Find, steady captures: version, changelog, release notes |
+| `551808c` | 15:23 | chore(release): record v0.3.2 and the assets it publishes |
+| `5451bdf` | 15:36 | fix(tools): release_record refuses by name what it used to crash on |
+| `625fafa` | 15:50 | fix(site): the sidebar drawer is usable on a narrow screen |
 <!-- docs:end timeline -->
 
 ## What made it fast

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.3 — Find, a usable drawer (preview)
+
+- Pages explorer: on a narrow screen the sidebar drawer sat under its own backdrop, so a tap
+  on a link hit the backdrop and closed the drawer instead of navigating. The drawer now sits
+  above the backdrop and every link closes it after navigating; a Playwright test at 390x844
+  opens it, follows a link, and closes it from the backdrop.
+- `just release-record` refuses by name what it used to crash on: a failed `gh` or `git`
+  call, an asset GitHub reports without a digest, an empty asset, a malformed `SHA256SUMS`
+  line, a draft release.
+- The app and the pack are those of 0.3.2 apart from the version; the pack format stays 1.
+
 ## 0.3.2 — Find, steady captures (preview)
 
 - Device tools: the RPC session waits for the echo of `start_rpc_session` instead of any
