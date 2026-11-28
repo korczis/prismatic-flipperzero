@@ -1,0 +1,45 @@
+# Written by tools/release_record.py from the release GitHub publishes.
+# Evidence, not a plan: every digest below was read by GitHub and matches SHA256SUMS.
+schema: release/v1
+version: "0.3.4"
+tag: v0.3.4
+channel: prerelease
+commit: 1a7ca8ebfcf3b99254d9e4727c3b7b0e1a3530d3
+published_at: "2026-11-28T20:01:48Z"
+notes_url: https://github.com/korczis/prismatic-flipperzero/releases/tag/v0.3.4
+artifacts:
+  - target: SHA256SUMS
+    name: SHA256SUMS
+    url: https://github.com/korczis/prismatic-flipperzero/releases/download/v0.3.4/SHA256SUMS
+    sha256: 6694cfb0be9d00b60f612eabb00a4471e07537ebd59e7fc9a607dcbbba1df117
+    size: 608
+  - target: kompendium.pkp
+    name: kompendium-0.3.4.pkp
+    url: https://github.com/korczis/prismatic-flipperzero/releases/download/v0.3.4/kompendium-0.3.4.pkp
+    sha256: 9ab07a225ce32ba101226c02ad4211e98659528ba4ad3b9b9282f9ca8f85b583
+    size: 21193052
+  - target: kompendium.report.json
+    name: kompendium-0.3.4.report.json
+    url: https://github.com/korczis/prismatic-flipperzero/releases/download/v0.3.4/kompendium-0.3.4.report.json
+    sha256: 7561c4a1ca53ab4dac6422f725ec61522e286d4d9b00ffca5dfaa939425a199a
+    size: 1127
+  - target: prismatic-momentum-api87.1.build.json
+    name: prismatic-0.3.4-momentum-api87.1.build.json
+    url: https://github.com/korczis/prismatic-flipperzero/releases/download/v0.3.4/prismatic-0.3.4-momentum-api87.1.build.json
+    sha256: 2788ecce182f28940c306d11396ac68b83a3b0773e62b5ca842537918463e111
+    size: 414
+  - target: prismatic-momentum-api87.1.fap
+    name: prismatic-0.3.4-momentum-api87.1.fap
+    url: https://github.com/korczis/prismatic-flipperzero/releases/download/v0.3.4/prismatic-0.3.4-momentum-api87.1.fap
+    sha256: 55c353bb6f27e39a51b8df09aefcdeed88b571dcd5a2d3e45c60b43861de54f3
+    size: 81960
+  - target: prismatic-official-api88.2.build.json
+    name: prismatic-0.3.4-official-api88.2.build.json
+    url: https://github.com/korczis/prismatic-flipperzero/releases/download/v0.3.4/prismatic-0.3.4-official-api88.2.build.json
+    sha256: c2d03e17c7f191698571e3cb35246a9b5eff07322e908f87a8473bbe1dddf835
+    size: 411
+  - target: prismatic-official-api88.2.fap
+    name: prismatic-0.3.4-official-api88.2.fap
+    url: https://github.com/korczis/prismatic-flipperzero/releases/download/v0.3.4/prismatic-0.3.4-official-api88.2.fap
+    sha256: 34d4d6122b0d123802655898beb9ed770b809ee606c4b9ac7efbc903c484fe34
+    size: 81960
