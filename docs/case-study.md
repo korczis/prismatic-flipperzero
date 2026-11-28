@@ -110,6 +110,9 @@ Generated from the repository's history by [`tools/docs.py`](../tools/docs.py). 
 | `ad57e17` | 19:46 | chore(release): 0.3.3 Find, a usable drawer: version, changelog, release notes |
 | `35c5c02` | 20:01 | chore(release): record v0.3.3 and the assets it publishes |
 | `e0f05ed` | 20:21 | chore(ai): scope admits the explorer tests and the root documents |
+| `1a7ca8e` | 20:52 | chore(release): 0.3.4 Find, governance in scope: version, changelog, release notes |
+| `1cda000` | 21:02 | chore(release): record v0.3.4 and the assets it publishes |
+| `c55dcab` | 21:03 | chore(ai): vendor the Majordomus 1.4.0 standard rules; CI pins v1.4.0 |
 <!-- docs:end timeline -->
 
 ## What made it fast

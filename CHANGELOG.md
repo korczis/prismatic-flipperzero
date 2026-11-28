@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5 — Find, Majordomus 1.4.0 (preview)
+
+- The repository's Majordomus layer vendors the 1.4.0 standard rules (unchanged from 1.2.0
+  apart from the source revision), and CI installs v1.4.0, the release the baseline names.
+- The app and the pack are those of 0.3.4 apart from the version; the pack format stays 1.
+
 ## 0.3.4 — Find, governance in scope (preview)
 
 - The Majordomus scope reads the explorer's tests (`site/tests/**`), where the
