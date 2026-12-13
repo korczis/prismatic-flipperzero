@@ -87,6 +87,8 @@ back; an assessment records **your** grade and explains it; a marker describes, 
 > [scorecards](https://korczis.github.io/prismatic-flipperzero/#/explore?cap=score),
 > [calculators](https://korczis.github.io/prismatic-flipperzero/#/explore?kind=algorithm),
 > [assessments](https://korczis.github.io/prismatic-flipperzero/#/explore?cap=assess).
+> Every deploy runs the explorer's whole browser suite again against this live address, once it
+> serves the new commit (`revision.txt`), as the *Verify production* job of `pages.yml`.
 
 ---
 

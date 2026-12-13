@@ -2,7 +2,9 @@ name: Pages
 
 # The explorer at https://korczis.github.io/prismatic-flipperzero/ is rebuilt from the pinned
 # Kompendium on every push to main: pack -> explorer data -> site -> e2e in a real browser ->
-# JS line coverage -> deploy. A failing test or an untested line stops the deploy.
+# JS line coverage -> deploy -> the same e2e suite against production. A failing test or an
+# untested line stops the deploy; a page that breaks only once served fails Verify production,
+# which korczis.github.io's daily Monitor reads (verify = "Verify production" in its projects.toml).
 on:
   push:
     branches: [main]
@@ -55,6 +57,10 @@ jobs:
           npx playwright install --with-deps chromium
           npx playwright test
           node coverage.mjs
+      # The commit this build is made from, so a production check (and the hub's Monitor) can tell
+      # which commit Pages serves.
+      - name: Stamp the served commit
+        run: printf '%s\n' "$GITHUB_SHA" > site/dist/revision.txt
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -64,9 +70,44 @@ jobs:
     name: Deploy
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # The e2e suite again, from a hosted runner against the address just deployed, once Pages
+  # serves this commit (revision.txt): what a reader opens, not the build that was tested.
+  verify:
+    name: Verify production
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Wait until production serves this commit
+        env:
+          URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          for i in $(seq 1 30); do
+            served=$(curl -fsS "${URL%/}/revision.txt?try=$i" || true)
+            [ "$served" = "$GITHUB_SHA" ] && exit 0
+            echo "serves '${served:-nothing}', waiting for $GITHUB_SHA"; sleep 10
+          done
+          exit 1
+      - name: End-to-end tests in Chromium against production
+        working-directory: site
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          yarn install --frozen-lockfile
+          npx playwright install --with-deps chromium
+          npx playwright test
