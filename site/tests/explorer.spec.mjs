@@ -20,7 +20,7 @@ const ready = (page) => expect(page.locator('body[data-ready="1"]')).toHaveCount
 const db = (page) => page.evaluate(() => fetch('data/index.json').then((r) => r.json()));
 
 test('overview: derived stats, charts, gallery, treemap drill and maximize', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   const data = await db(page);
   await expect(page.locator('[data-stat]').first()).toHaveText(
@@ -40,7 +40,7 @@ test('overview: derived stats, charts, gallery, treemap drill and maximize', asy
   await expect(page).not.toHaveURL(/max=kinds/);
   await page.keyboard.press('Escape'); // nothing maximized: no-op
   // Deep link into a maximized, drilled treemap; click a leaf opens the article.
-  await page.goto('/#/?cat=0&max=tree');
+  await page.goto('./#/?cat=0&max=tree');
   await expect(page.locator('#tree-crumbs nav')).toContainText(data.categories[0].name);
   await expect(page.locator('#tree[data-rendered="1"]')).toHaveCount(1);
   await page.evaluate(() => {
@@ -52,7 +52,7 @@ test('overview: derived stats, charts, gallery, treemap drill and maximize', asy
 });
 
 test('charts navigate: kind bar, capability bar, category cell', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   await expect(page.locator('#kinds[data-rendered="1"]')).toHaveCount(1);
   const fire = (id, params) => page.evaluate(([i, p]) => {
@@ -62,12 +62,12 @@ test('charts navigate: kind bar, capability bar, category cell', async ({ page }
   }, [id, params]);
   await fire('kinds', { name: 'technique' });
   await expect(page).toHaveURL(/explore\?kind=technique/);
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   await expect(page.locator('#caps[data-rendered="1"]')).toHaveCount(1);
   await fire('caps', { dataIndex: 0 });
   await expect(page).toHaveURL(/cap=detect/);
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.locator('#tree[data-rendered="1"]')).toHaveCount(1);
   await fire('tree', { data: { cat: 1 } });
   await expect(page).toHaveURL(/cat=1/);
@@ -78,7 +78,7 @@ test('charts navigate: kind bar, capability bar, category cell', async ({ page }
 });
 
 test('explore: search, filters, paging, category select, empty result', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   await page.fill('#topbar-search', 'gaslighting');
   await page.press('#topbar-search', 'Enter');
@@ -94,18 +94,18 @@ test('explore: search, filters, paging, category select, empty result', async ({
   await expect(page).toHaveURL(/cat=2/);
   await page.selectOption('#cat-filter', '');
   await expect(page).not.toHaveURL(/cat=/);
-  await page.goto('/#/explore?kind=technique&cap=apply&q=zzzzqqq');
+  await page.goto('./#/explore?kind=technique&cap=apply&q=zzzzqqq');
   await expect(page.locator('#results')).toContainText('Nothing matches');
   await page.click('[data-nav="detect"]');
   await expect(page).toHaveURL(/cap=detect/);
 });
 
 test('article -> detector -> result, and the neighbourhood tree', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   const data = await db(page);
   const i = data.objects.findIndex((o) => o.caps.includes('detect') && o.caps.includes('compare'));
-  await page.goto(`/#/o/${i}`);
+  await page.goto(`./#/o/${i}`);
   await expect(page.locator('[data-title]')).toHaveText(data.objects[i].t);
   await expect(page.locator('#neighbours[data-rendered="1"]')).toHaveCount(1);
   await page.evaluate(() => {
@@ -123,7 +123,7 @@ test('article -> detector -> result, and the neighbourhood tree', async ({ page 
   await expect(page.locator('[role="note"]')).toContainText('not a score');
   await page.click('text=Start again');
   await expect(page.locator('[data-marker]')).toBeVisible();
-  await page.goto(`/#/o/${i}`);
+  await page.goto(`./#/o/${i}`);
   await page.evaluate(() => {
     const c = Viz.instances.get('neighbours');
     const leaf = c.getOption().series[0].data[0].children[0].children[0];
@@ -133,60 +133,66 @@ test('article -> detector -> result, and the neighbourhood tree', async ({ page 
 });
 
 test('article with examples and chapters; one without relations', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   const data = await db(page);
+  // Objects are read in batches of 50 at once: one by one, the scan took longer than the test's
+  // 30 s against production, where every fetch is a round trip to Pages. The first match wins.
   const all = await page.evaluate(async (len) => {
     const out = { ex: -1, bare: -1, ch: -1 };
-    for (let i = 0; i < len && (out.ex < 0 || out.bare < 0 || out.ch < 0); i++) {
-      const o = await fetch(`data/o/${i}.json`).then((r) => r.json());
-      if (out.ex < 0 && o.examples.some((e) => e.benign) && o.examples.some((e) => !e.benign)) out.ex = i;
-      if (out.bare < 0 && !o.relations.length && !o.aliases.length) out.bare = i;
-      if (out.ch < 0 && o.chapters.length) out.ch = i;
+    for (let s = 0; s < len && (out.ex < 0 || out.bare < 0 || out.ch < 0); s += 50) {
+      const ids = Array.from({ length: Math.min(50, len - s) }, (_, k) => s + k);
+      const batch = await Promise.all(ids.map((i) => fetch(`data/o/${i}.json`).then((r) => r.json())));
+      batch.forEach((o, k) => {
+        const i = ids[k];
+        if (out.ex < 0 && o.examples.some((e) => e.benign) && o.examples.some((e) => !e.benign)) out.ex = i;
+        if (out.bare < 0 && !o.relations.length && !o.aliases.length) out.bare = i;
+        if (out.ch < 0 && o.chapters.length) out.ch = i;
+      });
     }
     return out;
   }, data.objects.length);
-  await page.goto(`/#/o/${all.ex}`);
+  await page.goto(`./#/o/${all.ex}`);
   await expect(page.locator('text=Examples from the catalogue')).toBeVisible();
-  await page.goto(`/#/o/${all.ch}`);
+  await page.goto(`./#/o/${all.ch}`);
   await page.locator('details summary').first().click();
-  await page.goto(`/#/o/${all.bare}`);
+  await page.goto(`./#/o/${all.bare}`);
   await expect(page.locator('#neighbours')).toHaveCount(0);
-  await page.goto('/#/o/999999');
+  await page.goto('./#/o/999999');
   await expect(page.locator('#view')).toContainText('Could not load this view');
 });
 
 test('quiz: term and trainer, right and wrong, per object, empty pool', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   const quiz = await page.evaluate(() => fetch('data/quiz.json').then((r) => r.json()));
   const t = quiz.findIndex((q) => q.kind === 1 && q.explanation === '' || q.kind === 1);
-  await page.goto(`/#/quiz?kind=1&q=${t}`);
+  await page.goto(`./#/quiz?kind=1&q=${t}`);
   await page.click(`[data-pick="${quiz[t].answer}"]`);
   await expect(page.locator('[data-verdict="correct"]')).toBeVisible();
   await page.click('[data-next]');
   await expect(page.locator('[data-prompt]')).toBeVisible();
   const tr = quiz.findIndex((q) => q.kind === 2 && q.explanation && q.response);
-  await page.goto(`/#/quiz?kind=2&q=${tr}`);
+  await page.goto(`./#/quiz?kind=2&q=${tr}`);
   await page.click(`[data-pick="${1 - quiz[tr].answer}"]`);
   await expect(page.locator('[data-verdict="wrong"]')).toBeVisible();
   const benign = quiz.findIndex((q) => q.kind === 2 && q.answer === 1);
-  await page.goto(`/#/quiz?kind=2&q=${benign}`);
+  await page.goto(`./#/quiz?kind=2&q=${benign}`);
   await page.click('[data-pick="1"]');
   await expect(page.locator('[data-verdict]')).toContainText('benign');
   const subject = quiz[t].options[quiz[t].answer];
-  await page.goto(`/#/o/${subject}`);
+  await page.goto(`./#/o/${subject}`);
   await page.click('text=Take the quiz');
   await expect(page).toHaveURL(new RegExp(`obj=${subject}`));
   await page.click('[data-pick="0"]');
   await page.click('[data-next]');
   await expect(page).toHaveURL(new RegExp(`obj=${subject}`));
-  await page.goto('/#/quiz?kind=7');
+  await page.goto('./#/quiz?kind=7');
   await expect(page.locator('#view')).toContainText('No questions here');
 });
 
 test('theme toggle persists and re-renders; missing gallery is tolerated', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
   await page.click('#theme-toggle');
@@ -196,7 +202,7 @@ test('theme toggle persists and re-renders; missing gallery is tolerated', async
   expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(!dark);
   await page.click('#theme-toggle');
   await page.route('**/data/gallery.json', (r) => r.fulfill({ status: 404, body: '' }));
-  await page.goto('/#/explore');
+  await page.goto('./#/explore');
   await page.click('[data-nav="overview"]');
   await expect(page.locator('#gallery img')).toHaveCount(0);
 });
@@ -205,7 +211,7 @@ test('leaving the overview before the gallery arrives is harmless', async ({ pag
   let release;
   const held = new Promise((r) => { release = r; });
   await page.route('**/data/gallery.json', async (route) => { await held; await route.continue(); });
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   await page.click('[data-nav="explore"]');
   await expect(page.locator('[data-result]').first()).toBeVisible();
@@ -218,7 +224,7 @@ test('light system theme and reduced motion', async ({ browser }) => {
   const ctx = await browser.newContext({ colorScheme: 'light', reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   await page.coverage.startJSCoverage({ resetOnNavigation: false });
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.locator('body[data-ready="1"]')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(false);
   await expect(page.locator('#kinds[data-rendered="1"]')).toHaveCount(1);
@@ -232,7 +238,7 @@ test('light system theme and reduced motion', async ({ browser }) => {
 });
 
 test('the device: every screen from the atlas, filter, full-size frames, keys, deep link', async ({ page }) => {
-  await page.goto('/#/device');
+  await page.goto('./#/device');
   await ready(page);
   const atlas = await page.evaluate(() => fetch('data/atlas.json').then((r) => r.json()));
   await expect(page.locator('#atlas [data-frame]')).toHaveCount(atlas.frames.length);
@@ -255,12 +261,12 @@ test('the device: every screen from the atlas, filter, full-size frames, keys, d
   await expect(page).toHaveURL(/#\/device\?screen=Hub$/);
   await page.keyboard.press('ArrowRight'); // nothing open: ignored
   // a deep link to a frame opens it; a click on the backdrop closes it
-  await page.goto(`/#/device?frame=${atlas.frames[2].file}`);
+  await page.goto(`./#/device?frame=${atlas.frames[2].file}`);
   await expect(page.locator('#lightbox')).toHaveAttribute('data-open', atlas.frames[2].file);
   await page.locator('#lightbox').click();
   await expect(page.locator('#lightbox')).toBeHidden();
   // an unknown frame falls back to the first; leaving the page drops the key handler
-  await page.goto('/#/device?frame=nope.png');
+  await page.goto('./#/device?frame=nope.png');
   await expect(page.locator('#lightbox')).toHaveAttribute('data-open', atlas.frames[0].file);
   await page.evaluate(() => { location.hash = '#/'; }); // leave with the frame still open
   await ready(page);
@@ -273,7 +279,7 @@ test('the device: every screen from the atlas, filter, full-size frames, keys, d
 });
 
 test('assess: an application graded scale by scale, the code built live and kept in the URL', async ({ page }) => {
-  await page.goto('/#/explore?cap=assess');
+  await page.goto('./#/explore?cap=assess');
   await ready(page);
   await expect(page.locator('[data-nav="assess"].bg-gray-100')).toHaveCount(1);
   const first = page.locator('[data-result]').first();
@@ -303,7 +309,7 @@ test('assess: an application graded scale by scale, the code built live and kept
 });
 
 const firstOf = async (page, query) => {
-  await page.goto(`/#/explore?${query}`);
+  await page.goto(`./#/explore?${query}`);
   await ready(page);
   await page.locator('[data-result]').first().click();
   await page.waitForFunction(() => /#\/o\/\d+/.test(location.hash));
@@ -311,7 +317,7 @@ const firstOf = async (page, query) => {
 };
 
 test('tools on the overview: every interactive tool kind, counted and linked', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   const data = await db(page);
   const tiles = page.locator('[data-tools] a');
@@ -377,7 +383,7 @@ test('simulate: decide step by step, trust and the outcome follow the rules, und
 
 test('calculate: sources fuse by Bayes as the source code does, prior moves, sources come and go', async ({ page }) => {
   const o = await firstOf(page, 'kind=algorithm');
-  await page.goto('/#/explore?kind=algorithm');
+  await page.goto('./#/explore?kind=algorithm');
   await expect(page.locator('[data-nav="calculate"].bg-gray-100')).toHaveCount(1);
   await page.goBack();
   await expect(page.locator('[data-belief]')).toHaveText(`${o.calculator.prior.toFixed(1)}%`);
@@ -406,7 +412,7 @@ test('calculate: sources fuse by Bayes as the source code does, prior moves, sou
 // with no handler of ours in between.
 test('flowbite: the sidebar drawer opens, navigates above its backdrop, and closes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('./');
   await ready(page);
   const sidebar = page.locator('#sidebar');
   const backdrop = page.locator('[drawer-backdrop]');
